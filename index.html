@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dư Âm Lúc 17:42 — Visual Novel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Quicksand:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- BACKGROUND STAGE -->
+    <div id="bg-stage" class="bg-stage">
+      <div id="bg-layer-a" class="bg-layer active"></div>
+      <div id="bg-layer-b" class="bg-layer"></div>
+    </div>
+    <div id="vignette-layer"></div>
+    <canvas id="atmosphere-canvas"></canvas>
+
+    <!-- TITLE SCREEN (DDLC / Bishoujo VN Style) -->
+    <section id="title-screen" class="screen">
+      <div id="title-bg-container" class="title-bg"></div>
+      <div id="title-char-preview" class="title-char-preview"></div>
+
+      <aside class="title-sidebar">
+        <div class="title-emblem">
+          <div class="title-emblem-top">
+            <div id="title-badge" class="title-emblem-badge">Câu Lạc Bộ Văn Học • 17:42</div>
+            <div class="lang-toggle" role="group" aria-label="Language">
+              <button id="btn-lang-vi" class="lang-btn active" type="button">VI</button>
+              <button id="btn-lang-en" class="lang-btn" type="button">EN</button>
+            </div>
+          </div>
+          <h1 id="game-title" class="game-title">
+            Dư Âm<br /><span>Lúc 17:42</span>
+          </h1>
+          <p id="game-subtitle" class="game-subtitle">
+            Một câu chuyện tình cảm học đường dịu dàng... nơi ranh giới giữa sự quan tâm và nỗi ám ảnh dần trở nên mong manh.
+          </p>
+        </div>
+
+        <nav class="title-menu">
+          <button id="btn-new-game" class="menu-btn primary" type="button">
+            <span id="lbl-new-game">Bắt Đầu Mới</span>
+            <span id="hint-new-game" class="menu-btn-hint">Mới</span>
+          </button>
+          <button id="btn-continue" class="menu-btn" type="button" disabled>
+            <span id="lbl-continue">Tiếp Tục</span>
+            <span id="hint-continue" class="menu-btn-hint">Tự động lưu</span>
+          </button>
+          <button id="btn-title-load" class="menu-btn" type="button">
+            <span id="lbl-title-load">Tải Tiến Trình</span>
+            <span id="hint-title-load" class="menu-btn-hint">6 Ô Lưu</span>
+          </button>
+          <button id="btn-title-endings" class="menu-btn" type="button">
+            <span id="lbl-title-endings">Bộ Sưu Tập Kết Thúc</span>
+            <span id="endings-count-hint" class="menu-btn-hint">0 / 3</span>
+          </button>
+          <button id="btn-title-settings" class="menu-btn" type="button">
+            <span id="lbl-title-settings">Cài Đặt &amp; Âm Thanh</span>
+            <span id="hint-title-settings" class="menu-btn-hint">Tùy chỉnh</span>
+          </button>
+        </nav>
+
+        <div id="title-footer" class="title-footer">
+          <span>Space / Nhấp chuột: Đọc tiếp  •  H: Ẩn khung thoại</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- MAIN GAME SCREEN -->
+    <section id="game-screen" class="screen hidden">
+      <!-- Discreet Top-Left Scene Ribbon (Riddle Joker style) -->
+      <div id="scene-badge" class="scene-badge">
+        <span id="hud-clock" class="scene-clock">17:15</span>
+        <span class="scene-sep">|</span>
+        <span id="hud-location">Phòng Câu Lạc Bộ Văn Học</span>
+      </div>
+
+      <!-- Character Stage (Stands cleanly above dialogue box) -->
+      <div id="character-stage">
+        <div id="linh-slot" class="character-slot hidden-char pos-center">
+          <div id="char-linh-layer" class="character-img active"></div>
+        </div>
+      </div>
+
+      <!-- Subtle Choices Overlay (Above character torso, clear & legible) -->
+      <div id="choices-overlay" class="hidden">
+        <div id="choice-prompt" class="choice-prompt">Bạn sẽ trả lời thế nào?</div>
+        <div id="choices-list"></div>
+      </div>
+
+      <!-- Bottom Dialogue Box (DDLC / Bishoujo Style) -->
+      <div id="dialogue-wrapper">
+        <div id="dialogue-box" class="dialogue-box">
+          <div id="speaker-tag" class="speaker-tag narrator"></div>
+          <div id="dialogue-text" class="dialogue-text"></div>
+
+          <div class="dialogue-footer">
+            <div class="box-quick-menu">
+              <button id="btn-log" class="box-btn" type="button">Lịch sử</button>
+              <button id="btn-skip" class="box-btn" type="button">Tua nhanh</button>
+              <button id="btn-auto" class="box-btn" type="button">Tự động</button>
+              <button id="btn-save" class="box-btn" type="button">Lưu / Tải</button>
+              <button id="btn-mute" class="box-btn" type="button">Âm thanh: Bật</button>
+              <button id="btn-settings" class="box-btn" type="button">Cài đặt</button>
+              <button id="btn-menu" class="box-btn" type="button">Menu</button>
+            </div>
+            <span id="next-arrow" class="next-arrow">▼</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENDING SCREEN -->
+    <section id="ending-screen" class="screen hidden">
+      <div class="ending-panel">
+        <div id="ending-type-pill" class="ending-type-pill">KẾT THÚC</div>
+        <h2 id="ending-title" class="ending-title">Tên Kết Thúc</h2>
+        <p id="ending-summary" class="ending-summary"></p>
+        <div id="ending-stats" class="ending-stats"></div>
+        <div class="ending-actions">
+          <button id="btn-ending-replay" class="menu-btn primary" type="button">Chơi Lại Từ Đầu</button>
+          <button id="btn-ending-gallery" class="menu-btn" type="button">Xem Bộ Sưu Tập</button>
+          <button id="btn-ending-menu" class="menu-btn" type="button">Về Menu Chính</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVE / LOAD MODAL -->
+    <div id="save-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="save-modal-title" class="modal-title">Lưu &amp; Tải Tiến Trình</h3>
+          <button id="btn-close-save" class="modal-close" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="slots-grid" class="slots-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY LOG MODAL -->
+    <div id="history-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="history-modal-title" class="modal-title">Nhật Ký Hội Thoại</h3>
+          <button id="btn-close-history" class="modal-close" type="button">✕</button>
+        </div>
+        <div id="history-list" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ENDINGS GALLERY MODAL -->
+    <div id="endings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="endings-modal-title" class="modal-title">Bộ Sưu Tập Kết Thúc (3 Nhánh)</h3>
+          <button id="btn-close-endings" class="modal-close" type="button">✕</button>
+        </div>
+        <div id="endings-list" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="settings-modal-title" class="modal-title">Cài Đặt Trải Nghiệm</h3>
+          <button id="btn-close-settings" class="modal-close" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div class="setting-label">
+              <span id="lbl-setting-lang">Ngôn ngữ / Language</span>
+              <small id="desc-setting-lang">Chuyển đổi giữa Tiếng Việt và English</small>
+            </div>
+            <div class="lang-toggle" role="group" aria-label="Language">
+              <button id="btn-setting-lang-vi" class="lang-btn active" type="button">Tiếng Việt</button>
+              <button id="btn-setting-lang-en" class="lang-btn" type="button">English</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span id="lbl-setting-speed">Tốc độ hiện chữ</span>
+              <small id="desc-setting-speed">Điều chỉnh nhịp độ xuất hiện hội thoại</small>
+            </div>
+            <input id="range-speed" type="range" min="10" max="55" value="28" />
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span id="lbl-setting-bgm">Âm lượng nhạc nền</span>
+              <small id="desc-setting-bgm">Nhạc piano nhẹ nhàng &amp; không khí phòng học</small>
+            </div>
+            <input id="range-bgm" type="range" min="0" max="100" value="45" />
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span id="lbl-setting-sfx">Âm lượng hiệu ứng</span>
+              <small id="desc-setting-sfx">Âm thanh lật giấy, tin nhắn, tiếng tích tắc đồng hồ</small>
+            </div>
+            <input id="range-sfx" type="range" min="0" max="100" value="65" />
+          </div>
+          <div class="setting-row" style="border-bottom: none; padding-top: 1rem;">
+            <div class="setting-label">
+              <span id="lbl-setting-reset">Xóa toàn bộ dữ liệu lưu</span>
+              <small id="desc-setting-reset">Đặt lại các ô lưu và bộ sưu tập kết thúc</small>
+            </div>
+            <button id="btn-reset-data" class="slot-btn" style="flex: 0 0 auto; padding: 0.55rem 1rem;" type="button">
+              Đặt lại dữ liệu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/effects.js"></script>
+  <script src="src/art.js"></script>
+  <script src="src/story.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/engine.js"></script>
+</body>
+</html>
